@@ -76,6 +76,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
   <span id="flagb" class="chip neu"></span>
   <span class="sp"></span>
   <span id="st">กำลังเชื่อมต่อ…</span>
+  <button class="btn sm" id="lastRace" title="เปิดเรซล่าสุดที่จบแล้วและผ่านเกณฑ์ 30 นาทีของ OpenF1 (ดูฟรี)">⏪<span class="hm"> เรซล่าสุดที่เล่นได้</span></button>
   <button class="btn ghost sm" id="cfg" aria-label="ตั้งค่า">⚙️<span class="hm"> ตั้งค่า</span></button>
 </header>
 <div id="rbar"></div>
@@ -443,6 +444,20 @@ $('csvS').onclick=()=>SN&&dl('f1-standings',['อันดับ','เลขร�
 $('csvT').onclick=()=>SN&&dl('f1-tyres-pits',['เลขรถ','ตัวย่อ','ช่วงยางที่','ชนิดยาง','รอบเริ่ม','รอบจบ','จำนวนพิท'],
   SN.rows.flatMap(r=>(X.stBy.get(r.n)||[]).filter(t=>t.lap_start<=Math.max(SN.maxLap,1)).map(t=>[r.n,r.d.name_acronym,t.stint_number,t.compound,t.lap_start,t.lap_end??'',r.pits])));
 $('csvE').onclick=()=>SN&&dl('f1-events',['เวลา','รอบ','ประเภท','ข้อความ'],X.rc.filter(e=>e.ms<=SN.T).map(e=>[hms(new Date(e.ms)),e.lap_number??'',e.flag||e.category,e.message]));
+
+/* ============ เรซล่าสุดที่เล่นได้ฟรี ============ */
+// OpenF1 นับเซสชันเป็น "สด" จนถึง 30 นาทีหลังจบ จากนั้นเป็นข้อมูลย้อนหลังที่ดูฟรี
+$('lastRace').onclick=async()=>{
+  const b=$('lastRace');b.disabled=true;$('sess').textContent='กำลังหาเรซล่าสุดที่เล่นได้…';
+  try{
+    const y=new Date().getFullYear();let list=null;
+    for(const yr of [y,y-1]){const r=await api('sessions',{year:yr,session_name:'Race'});if(r===null)break;
+      const ok=r.filter(s=>Date.parse(s.date_end)+30*60000<=Date.now());if(ok.length){list=ok;break}}
+    if(!list){$('sess').textContent='หาเรซที่เล่นได้ไม่พบ (ลองใหม่ หรือเลือกเองในหน้าตั้งค่า)';return}
+    const s=list.sort((a,b)=>Date.parse(a.date_end)-Date.parse(b.date_end)).pop();
+    S.session=s.session_key;save();await openSession();
+  }finally{b.disabled=false}
+};
 
 /* ============ ตั้งค่า ============ */
 $('cfg').onclick=async()=>{
