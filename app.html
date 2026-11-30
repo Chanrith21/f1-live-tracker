@@ -104,6 +104,11 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <h3>🎬 วิดีโอ <span class="mute" style="font-weight:400">(ลิงก์ YouTube ที่คุณมีสิทธิ์ดู)</span></h3>
     <div style="display:flex;gap:8px"><input id="vurl" placeholder="วางลิงก์ YouTube ของเรซ/ไฮไลต์"><button class="btn sm" id="vgo">โหลด</button><button class="btn ghost sm" id="vx" style="display:none">ลบ</button></div>
     <div id="vmsg" class="mute" style="margin-top:4px"></div><div id="vbox"></div>
+    <div id="vext" style="display:none;margin-top:8px">
+      <div class="mute" style="margin-bottom:6px">วิดีโอนี้ปิดการฝัง (วิดีโอทางการของ F1 ส่วนใหญ่เป็นแบบนี้) ใช้โหมดหน้าต่างแยก: เปิดวิดีโอใน YouTube แล้วแอปจะบอกว่าเวลาในวิดีโอที่ตรงกับตอนนี้คือเท่าไร</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span>ไฟออกสตาร์ทอยู่ที่เวลา</span><input id="vst" placeholder="เช่น 12:30 หรือ 0:12:30" style="width:150px"><button class="btn ghost sm" id="vstb">ตั้งค่า</button></div>
+      <div style="margin-top:8px;font-size:15px">เวลาในวิดีโอที่ตรงกับแอปตอนนี้: <b class="num" id="vwant">—</b> <a id="vopen" class="btn sm" target="_blank" rel="noopener" style="text-decoration:none;margin-left:8px">▶ เปิดใน YouTube ที่จุดนี้</a></div>
+    </div>
     <div id="vctl" style="display:none;margin-top:8px">
       <div id="vsy"></div>
       <div id="vbt" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
@@ -478,20 +483,23 @@ function ytLoad(){return YTloading||(YTloading=new Promise(r=>{if(window.YT?.Pla
 const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/live\/|\/shorts\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
 const fmtV=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const vNow=()=>{try{return YTP&&YTP.getCurrentTime?YTP.getCurrentTime():null}catch(e){return null}};
-function vidSave(){S.video=S.video||{};if(X){if(VS.id)S.video[X.key]={id:VS.id,sync:VS.sync};else delete S.video[X.key];save()}}
+function vidSave(){S.video=S.video||{};if(X){if(VS.id)S.video[X.key]={id:VS.id,sync:VS.sync,ext:VS.ext||false};else delete S.video[X.key];save()}}
 function updVid(){
   $('vx').style.display=VS.id?'':'none';$('vctl').style.display=VS.id?'block':'none';
   $('vbt').style.display=X&&!X.live?'flex':'none';
+  $('vs1').style.display=$('vs2').style.display=VS.ext?'none':'';$('vext').style.display=VS.ext?'block':'none';$('vlk').parentElement.style.display=VS.ext?'none':'';
   $('vsy').innerHTML=!VS.id?'':X?.live?'<span class="mute">ซิงก์กับแอปได้เฉพาะโหมดเล่นย้อนหลัง</span>':VS.sync?`<span class="chip run">ซิงก์แล้ว</span> <span class="mute">วิดีโอ ${fmtV(VS.sync.v)} = เวลาข้อมูล ${hms(new Date(VS.sync.T))}</span>`:'<span class="chip pit">ยังไม่ได้ซิงก์</span>';
   $('vlk').checked=VS.lock;
 }
 function clearVideo(){try{YTP?.destroy()}catch(e){}YTP=null;VS={id:null,sync:null,lock:true};$('vbox').innerHTML='';$('vmsg').textContent='';updVid()}
-async function setVideo(id,sync){
-  clearVideo();VS={id,sync:sync||null,lock:true};
+async function setVideo(id,sync,ext){
+  clearVideo();VS={id,sync:sync||null,lock:true,ext:!!ext};
+  if(ext){updVid();vidSave();return}   // เคยฝังไม่ได้ ไม่ต้องลองซ้ำ ใช้โหมดหน้าต่างแยกเลย
   $('vbox').innerHTML='<div class="ratio"><div id="vp"></div></div>';updVid();
   if(!(await ytLoad())){$('vmsg').textContent='โหลดตัวเล่น YouTube ไม่ได้ (เน็ตหรือถูกบล็อก)';return}
   YTP=new YT.Player('vp',{videoId:id,width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},
-    events:{onError:e=>{$('vmsg').textContent=[101,150].includes(e.data)?'วิดีโอนี้เจ้าของไม่อนุญาตให้ฝัง ลองวิดีโออื่น หรือเปิดดูในหน้าต่างแยก':'เล่นวิดีโอไม่ได้ (รหัส '+e.data+')'}}});
+    events:{onError:e=>{if([101,150].includes(e.data)){VS.ext=true;try{YTP.destroy()}catch(x){}YTP=null;$('vbox').innerHTML='';$('vmsg').textContent='';updVid();vidSave()}
+      else $('vmsg').textContent='เล่นวิดีโอไม่ได้ (รหัส '+e.data+')'}}});
   vidSave();
 }
 $('vgo').onclick=()=>{const id=ytId($('vurl').value);if(!id){$('vmsg').textContent='ลิงก์ไม่ถูกต้อง ลองคัดลอกจากแถบที่อยู่ของ YouTube';return}$('vmsg').textContent='';setVideo(id)};
@@ -500,7 +508,13 @@ $('vlk').onchange=e=>{VS.lock=e.target.checked};
 $('vs1').onclick=()=>{const v=vNow();if(v==null||!X||X.live)return;VS.sync={v,T:X.t0};CK.T=X.t0;vidSave();updVid();tick()};
 $('vs2').onclick=()=>{const v=vNow();if(v==null||!X||X.live)return;VS.sync={v,T:CK.T};vidSave();updVid()};
 $('vbt').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(!VS.sync)return;VS.sync.v+=+b.dataset.n;vidSave();updVid();vSync(true)});
+const parseV=s=>{const p=String(s).trim().split(':').map(Number);return p.some(isNaN)||!p.length||p.length>3?null:p.reduce((a,b)=>a*60+b,0)};
+$('vstb').onclick=()=>{const v=parseV($('vst').value);if(v==null||!X||X.live){$('vmsg').textContent='ใส่เวลาแบบ 12:30 หรือ 0:12:30';return}$('vmsg').textContent='';VS.sync={v,T:X.t0};vidSave();updVid()};
 function vSync(force){ // วิดีโอเดินตามนาฬิกาเล่นย้อนหลัง (เฉพาะเมื่อซิงก์แล้วและติ๊กล็อก)
+  if(VS.ext&&X&&!X.live&&$('vwant')){ // โหมดหน้าต่างแยก: แสดงเวลาวิดีโอที่ตรงกับแอป
+    if(VS.sync){const w=Math.max(0,VS.sync.v+(CK.T-VS.sync.T)/1000);$('vwant').textContent=fmtV(w);$('vopen').href=`https://youtu.be/${VS.id}?t=${Math.floor(w)}`}
+    else{$('vwant').textContent='— (ตั้งเวลาไฟออกสตาร์ทก่อน)';$('vopen').href=`https://youtu.be/${VS.id}`}
+    return}
   if(!YTP||!YTP.getPlayerState||!VS.sync||!X||X.live||(!VS.lock&&!force))return;
   const want=VS.sync.v+(CK.T-VS.sync.T)/1000,cur=vNow(),st=YTP.getPlayerState(),play=CK.playing&&CK.speed===1&&!CK.buffering;
   if(cur==null)return;
@@ -508,7 +522,7 @@ function vSync(force){ // วิดีโอเดินตามนาฬิก
   else{if(st===1)YTP.pauseVideo();if(Math.abs(cur-want)>(CK.playing?4:0.7)||force)YTP.seekTo(Math.max(0,want),true)}
 }
 setInterval(vSync,500);
-function restoreVideo(){const v=X&&S.video?.[X.key];if(v?.id){$('vurl').value='https://youtu.be/'+v.id;setVideo(v.id,v.sync)}else clearVideo()}
+function restoreVideo(){const v=X&&S.video?.[X.key];if(v?.id){$('vurl').value='https://youtu.be/'+v.id;setVideo(v.id,v.sync,v.ext)}else clearVideo()}
 
 /* ============ นับถอยหลังถึงเวลาที่เซสชันล่าสุดเปิดดูฟรีได้ (จบ + 30 นาที) ============ */
 let CD=null,cdState='';
