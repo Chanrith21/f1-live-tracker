@@ -23,6 +23,9 @@ h1,h2,h3,.num,.logo{font-family:"Bai Jamjuree",sans-serif}.num{font-variant-nume
 .btn{background:var(--ink);color:#fff;border:0;padding:9px 16px;border-radius:10px;font:inherit;cursor:pointer;min-height:40px}.btn:hover{background:var(--blue)}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:#f1f5ff;color:var(--blue)}
 .btn.sm{min-height:32px;padding:4px 12px;font-size:13px}
+#cd{display:none;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 20px;font-size:14px;border-bottom:1px solid var(--line)}
+#cd.wait{background:#fef3c7;color:#92400e}#cd.live{background:#fee2e2;color:#991b1b}#cd.ready{background:#dcfce7;color:#166534}
+#cd .num{font-weight:700}
 #rbar{position:sticky;top:58px;z-index:19;display:none;background:var(--bg);padding:10px 20px 0}
 #rbar .card{margin:0;padding:10px 14px}
 #rbar .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -79,6 +82,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
   <button class="btn sm" id="lastRace" title="เปิดเรซล่าสุดที่จบแล้วและผ่านเกณฑ์ 30 นาทีของ OpenF1 (ดูฟรี)">⏪<span class="hm"> เรซล่าสุดที่เล่นได้</span></button>
   <button class="btn ghost sm" id="cfg" aria-label="ตั้งค่า">⚙️<span class="hm"> ตั้งค่า</span></button>
 </header>
+<div id="cd" style="display:none"></div>
 <div id="rbar"></div>
 <main>
   <section class="card" id="cMap">
@@ -214,7 +218,7 @@ async function openSession(){
   const laps=await g('laps'),pos=await g('position'),st=await g('stints'),pit=await g('pit'),rc=await g('race_control'),wx=await g('weather'),rad=await g('team_radio');
   const res=live?[]:await g('session_result');
   if(X!==x)return;
-  if(!dr?.length||!laps||!pos||!st||!pit||!rc||!wx){$('sess').textContent='โหลดข้อมูลไม่ครบ (API ตอบช้าหรือถูกจำกัด) ลองรีเฟรชหน้าอีกครั้ง';return}
+  if(!dr?.length||!laps||!pos||!st||!pit||!rc||!wx){$('sess').textContent=live?'เซสชันนี้กำลังแข่งอยู่ ข้อมูลสดต้องใช้บัญชี OpenF1 แบบเสียเงิน (ใส่โทเคนในหน้าตั้งค่า) หรือรอ 30 นาทีหลังจบแล้วดูย้อนหลังฟรี':'โหลดข้อมูลไม่ครบ (API ตอบช้าหรือถูกจำกัด) ลองรีเฟรชหน้าอีกครั้ง';return}
   dr.forEach(d=>x.drv.set(d.driver_number,d));
   ingest('laps',laps);ingest('pos',pos);st.forEach(t=>x.m.st.set(KEYS.st(t),t));pit.forEach(p=>{p.ms=Date.parse(p.date);x.m.pit.set(KEYS.pit(p),p)});
   ingest('rc',rc);ingest('wx',wx);ingest('rad',rad||[]);
@@ -444,6 +448,29 @@ $('csvS').onclick=()=>SN&&dl('f1-standings',['อันดับ','เลขร�
 $('csvT').onclick=()=>SN&&dl('f1-tyres-pits',['เลขรถ','ตัวย่อ','ช่วงยางที่','ชนิดยาง','รอบเริ่ม','รอบจบ','จำนวนพิท'],
   SN.rows.flatMap(r=>(X.stBy.get(r.n)||[]).filter(t=>t.lap_start<=Math.max(SN.maxLap,1)).map(t=>[r.n,r.d.name_acronym,t.stint_number,t.compound,t.lap_start,t.lap_end??'',r.pits])));
 $('csvE').onclick=()=>SN&&dl('f1-events',['เวลา','รอบ','ประเภท','ข้อความ'],X.rc.filter(e=>e.ms<=SN.T).map(e=>[hms(new Date(e.ms)),e.lap_number??'',e.flag||e.category,e.message]));
+
+/* ============ นับถอยหลังถึงเวลาที่เซสชันล่าสุดเปิดดูฟรีได้ (จบ + 30 นาที) ============ */
+let CD=null,cdState='';
+async function checkLatest(){
+  const r=await api('sessions',{session_key:'latest'}),s=r?.[r.length-1];
+  if(s)CD={key:s.session_key,name:`${s.location} · ${s.session_name}`,start:Date.parse(s.date_start),end:Date.parse(s.date_end)};
+  paintCd();
+}
+const fmtCd=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(s).padStart(2,'0')};
+function paintCd(){
+  const el=$('cd');let st='';
+  if(CD){const now=Date.now(),free=CD.end+30*60000;
+    if(now>=CD.start&&now<CD.end)st='live';else if(now>=CD.end&&now<free)st='wait';else if(now>=free&&now<free+3*3600000)st='ready'}
+  if(!st){el.style.display='none';cdState='';return}
+  const left=CD.end+30*60000-Date.now();
+  if(st!==cdState){cdState=st;el.className=st;el.style.display='flex';
+    el.innerHTML=st==='live'?`<span>🔴 <b>${esc(CD.name)}</b> กำลังแข่งอยู่ ข้อมูลสดต้องใช้บัญชี OpenF1 แบบเสียเงิน · ดูย้อนหลังฟรีได้หลังเซสชันจบ <span class="num" id="cdt"></span></span>`
+      :st==='wait'?`<span>⏳ <b>${esc(CD.name)}</b> จบแล้ว · จะเปิดดูย้อนหลังฟรีได้ใน <span class="num" id="cdt"></span></span>`
+      :`<span>✅ <b>${esc(CD.name)}</b> เปิดดูย้อนหลังได้แล้ว</span>${String(S.session)===String(CD.key)?'':'<button class="btn sm" id="cdb">เปิดเลย</button>'}`;
+    const b=$('cdb');if(b)b.onclick=()=>{S.session=CD.key;save();openSession()}}
+  const t=$('cdt');if(t)t.textContent=st==='live'?'30 นาที':fmtCd(left);
+}
+checkLatest();setInterval(paintCd,1000);setInterval(checkLatest,300000);
 
 /* ============ เรซล่าสุดที่เล่นได้ฟรี ============ */
 // OpenF1 นับเซสชันเป็น "สด" จนถึง 30 นาทีหลังจบ จากนั้นเป็นข้อมูลย้อนหลังที่ดูฟรี
