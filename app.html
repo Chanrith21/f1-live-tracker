@@ -32,10 +32,8 @@ h1,h2,h3,.num,.logo{font-family:"Bai Jamjuree",sans-serif}.num{font-variant-nume
 input,select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 #rbar input[type=range]{padding:0;margin-top:8px}
 main{display:grid;gap:14px;padding:14px 20px 40px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-  grid-template-areas:"map stand" "drv stand" "vid evt" "tyre evt" "tyre radio" "cal cal";align-items:start}
-#cCal{grid-area:cal}#cVid{grid-area:vid}
-.ratio{position:relative;aspect-ratio:16/9;margin-top:8px;background:#000;border-radius:10px;overflow:hidden}
-.ratio iframe,.ratio #vp{position:absolute;inset:0;width:100%;height:100%;border:0}
+  grid-template-areas:"map stand" "drv stand" "tyre evt" "tyre radio" "cal cal";align-items:start}
+#cCal{grid-area:cal}
 .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .cal div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}.cal b{display:block;font-size:14px}
 .cal .nx{background:#eaf1ff;border-color:#bfdbfe}
@@ -72,7 +70,7 @@ audio{height:32px;width:100%;margin-top:4px}
 #modal.on{display:flex}#modal .card{width:100%;max-width:480px}
 label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 @media(max-width:900px){
- main{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "vid" "stand" "drv" "evt" "tyre" "radio" "cal";padding:10px 10px 40px}
+ main{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "stand" "drv" "evt" "tyre" "radio" "cal";padding:10px 10px 40px}
  #top{padding:0 10px;gap:6px}#sess{display:none}#rbar{padding:8px 10px 0}.logo{font-size:15px}#st{font-size:11px;padding:3px 8px}#top .chip{font-size:11px;padding:2px 8px}
  .hm{display:none}td .mute{display:none}
 }
@@ -100,25 +98,6 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <div class="scroll"><table id="tb"></table></div>
   </section>
   <section class="card" id="cDrv"><div class="mute">คลิกนักแข่งในตารางหรือบนแผนที่ เพื่อดูข้อมูลรถ (ความเร็ว คันเร่ง เบรก เกียร์ DRS)</div></section>
-  <section class="card" id="cVid">
-    <h3>🎬 วิดีโอ <span class="mute" style="font-weight:400">(ลิงก์ YouTube ที่คุณมีสิทธิ์ดู)</span></h3>
-    <div style="display:flex;gap:8px"><input id="vurl" placeholder="วางลิงก์ YouTube ของเรซ/ไฮไลต์"><button class="btn sm" id="vgo">โหลด</button><button class="btn ghost sm" id="vx" style="display:none">ลบ</button></div>
-    <div id="vmsg" class="mute" style="margin-top:4px"></div><div id="vbox"></div>
-    <div id="vext" style="display:none;margin-top:8px">
-      <div class="mute" style="margin-bottom:6px">วิดีโอนี้ปิดการฝัง (วิดีโอทางการของ F1 ส่วนใหญ่เป็นแบบนี้) ใช้โหมดหน้าต่างแยก: เปิดวิดีโอใน YouTube แล้วแอปจะบอกว่าเวลาในวิดีโอที่ตรงกับตอนนี้คือเท่าไร</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span>ไฟออกสตาร์ทอยู่ที่เวลา</span><input id="vst" placeholder="เช่น 12:30 หรือ 0:12:30" style="width:150px"><button class="btn ghost sm" id="vstb">ตั้งค่า</button></div>
-      <div style="margin-top:8px;font-size:15px">เวลาในวิดีโอที่ตรงกับแอปตอนนี้: <b class="num" id="vwant">—</b> <a id="vopen" class="btn sm" target="_blank" rel="noopener" style="text-decoration:none;margin-left:8px">▶ เปิดใน YouTube ที่จุดนี้</a></div>
-    </div>
-    <div id="vctl" style="display:none;margin-top:8px">
-      <div id="vsy"></div>
-      <div id="vbt" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
-        <button class="btn ghost sm" id="vs1">🏁 ตรงกับไฟออกสตาร์ท</button><button class="btn ghost sm" id="vs2">⏱ ตรงกับเวลาในแอปตอนนี้</button>
-        <button class="btn ghost sm" data-n="-5">−5 วิ</button><button class="btn ghost sm" data-n="-1">−1 วิ</button><button class="btn ghost sm" data-n="1">+1 วิ</button><button class="btn ghost sm" data-n="5">+5 วิ</button>
-      </div>
-      <label style="font-size:13px"><input type="checkbox" id="vlk" checked style="width:auto"> ให้วิดีโอเดินตามแถบเล่นของแอป (เล่น/หยุด/ข้ามรอบ)</label>
-      <p class="mute" style="margin:6px 0 0">วิธีซิงก์: หยุดวิดีโอตรงไฟออกสตาร์ท แล้วกด "ตรงกับไฟออกสตาร์ท" · ถ้าเหลื่อม ใช้ปุ่ม ±วิ ขยับวิดีโอ · อยากเลื่อนวิดีโออิสระ ให้ติ๊กช่องด้านบนออกก่อน · วิดีโอตามแอปเฉพาะความเร็ว x1 (ที่ x4/x16 วิดีโอจะหยุดรอ)</p>
-    </div>
-  </section>
   <section class="card" id="cEvt">
     <h3>🚨 เหตุการณ์ <button class="btn ghost sm" id="csvE">CSV</button></h3>
     <div id="dnfs" style="margin-bottom:8px"></div><div id="wx" class="kv" style="margin-bottom:8px"></div>
@@ -257,7 +236,6 @@ async function openSession(){
   await ensureTrack();if(X!==x)return;
   if(live){CK={T:Date.now()-HOLD,speed:1,playing:true};x.since.loc=Date.now()-HOLD-40000;x.since.gap=Date.now()-HOLD-60000;startLive()}
   else{CK={T:x.t0,speed:4,playing:true,buffering:false};buildBar()}
-  restoreVideo();
   timers.push(setInterval(tick,1000),setInterval(tele,250));
   lastTs=0;raf=requestAnimationFrame(frame);tick();
 }
@@ -475,54 +453,6 @@ $('csvS').onclick=()=>SN&&dl('f1-standings',['อันดับ','เลขร�
 $('csvT').onclick=()=>SN&&dl('f1-tyres-pits',['เลขรถ','ตัวย่อ','ช่วงยางที่','ชนิดยาง','รอบเริ่ม','รอบจบ','จำนวนพิท'],
   SN.rows.flatMap(r=>(X.stBy.get(r.n)||[]).filter(t=>t.lap_start<=Math.max(SN.maxLap,1)).map(t=>[r.n,r.d.name_acronym,t.stint_number,t.compound,t.lap_start,t.lap_end??'',r.pits])));
 $('csvE').onclick=()=>SN&&dl('f1-events',['เวลา','รอบ','ประเภท','ข้อความ'],X.rc.filter(e=>e.ms<=SN.T).map(e=>[hms(new Date(e.ms)),e.lap_number??'',e.flag||e.category,e.message]));
-
-/* ============ วิดีโอ YouTube ฝังด้วยตัวเล่นทางการ ซิงก์กับนาฬิกาเล่นย้อนหลัง ============ */
-let YTP=null,YTloading=null,VS={id:null,sync:null,lock:true};
-function ytLoad(){return YTloading||(YTloading=new Promise(r=>{if(window.YT?.Player)return r(true);window.onYouTubeIframeAPIReady=()=>r(true);
-  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{YTloading=null;r(false)};document.head.appendChild(s)}))}
-const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/live\/|\/shorts\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
-const fmtV=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-const vNow=()=>{try{return YTP&&YTP.getCurrentTime?YTP.getCurrentTime():null}catch(e){return null}};
-function vidSave(){S.video=S.video||{};if(X){if(VS.id)S.video[X.key]={id:VS.id,sync:VS.sync,ext:VS.ext||false};else delete S.video[X.key];save()}}
-function updVid(){
-  $('vx').style.display=VS.id?'':'none';$('vctl').style.display=VS.id?'block':'none';
-  $('vbt').style.display=X&&!X.live?'flex':'none';
-  $('vs1').style.display=$('vs2').style.display=VS.ext?'none':'';$('vext').style.display=VS.ext?'block':'none';$('vlk').parentElement.style.display=VS.ext?'none':'';
-  $('vsy').innerHTML=!VS.id?'':X?.live?'<span class="mute">ซิงก์กับแอปได้เฉพาะโหมดเล่นย้อนหลัง</span>':VS.sync?`<span class="chip run">ซิงก์แล้ว</span> <span class="mute">วิดีโอ ${fmtV(VS.sync.v)} = เวลาข้อมูล ${hms(new Date(VS.sync.T))}</span>`:'<span class="chip pit">ยังไม่ได้ซิงก์</span>';
-  $('vlk').checked=VS.lock;
-}
-function clearVideo(){try{YTP?.destroy()}catch(e){}YTP=null;VS={id:null,sync:null,lock:true};$('vbox').innerHTML='';$('vmsg').textContent='';updVid()}
-async function setVideo(id,sync,ext){
-  clearVideo();VS={id,sync:sync||null,lock:true,ext:!!ext};
-  if(ext){updVid();vidSave();return}   // เคยฝังไม่ได้ ไม่ต้องลองซ้ำ ใช้โหมดหน้าต่างแยกเลย
-  $('vbox').innerHTML='<div class="ratio"><div id="vp"></div></div>';updVid();
-  if(!(await ytLoad())){$('vmsg').textContent='โหลดตัวเล่น YouTube ไม่ได้ (เน็ตหรือถูกบล็อก)';return}
-  YTP=new YT.Player('vp',{videoId:id,width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},
-    events:{onError:e=>{if([101,150].includes(e.data)){VS.ext=true;try{YTP.destroy()}catch(x){}YTP=null;$('vbox').innerHTML='';$('vmsg').textContent='';updVid();vidSave()}
-      else $('vmsg').textContent='เล่นวิดีโอไม่ได้ (รหัส '+e.data+')'}}});
-  vidSave();
-}
-$('vgo').onclick=()=>{const id=ytId($('vurl').value);if(!id){$('vmsg').textContent='ลิงก์ไม่ถูกต้อง ลองคัดลอกจากแถบที่อยู่ของ YouTube';return}$('vmsg').textContent='';setVideo(id)};
-$('vx').onclick=()=>{clearVideo();vidSave();$('vurl').value=''};
-$('vlk').onchange=e=>{VS.lock=e.target.checked};
-$('vs1').onclick=()=>{const v=vNow();if(v==null||!X||X.live)return;VS.sync={v,T:X.t0};CK.T=X.t0;vidSave();updVid();tick()};
-$('vs2').onclick=()=>{const v=vNow();if(v==null||!X||X.live)return;VS.sync={v,T:CK.T};vidSave();updVid()};
-$('vbt').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(!VS.sync)return;VS.sync.v+=+b.dataset.n;vidSave();updVid();vSync(true)});
-const parseV=s=>{const p=String(s).trim().split(':').map(Number);return p.some(isNaN)||!p.length||p.length>3?null:p.reduce((a,b)=>a*60+b,0)};
-$('vstb').onclick=()=>{const v=parseV($('vst').value);if(v==null||!X||X.live){$('vmsg').textContent='ใส่เวลาแบบ 12:30 หรือ 0:12:30';return}$('vmsg').textContent='';VS.sync={v,T:X.t0};vidSave();updVid()};
-function vSync(force){ // วิดีโอเดินตามนาฬิกาเล่นย้อนหลัง (เฉพาะเมื่อซิงก์แล้วและติ๊กล็อก)
-  if(VS.ext&&X&&!X.live&&$('vwant')){ // โหมดหน้าต่างแยก: แสดงเวลาวิดีโอที่ตรงกับแอป
-    if(VS.sync){const w=Math.max(0,VS.sync.v+(CK.T-VS.sync.T)/1000);$('vwant').textContent=fmtV(w);$('vopen').href=`https://youtu.be/${VS.id}?t=${Math.floor(w)}`}
-    else{$('vwant').textContent='— (ตั้งเวลาไฟออกสตาร์ทก่อน)';$('vopen').href=`https://youtu.be/${VS.id}`}
-    return}
-  if(!YTP||!YTP.getPlayerState||!VS.sync||!X||X.live||(!VS.lock&&!force))return;
-  const want=VS.sync.v+(CK.T-VS.sync.T)/1000,cur=vNow(),st=YTP.getPlayerState(),play=CK.playing&&CK.speed===1&&!CK.buffering;
-  if(cur==null)return;
-  if(play&&want>=0){if(Math.abs(cur-want)>1.5||force)YTP.seekTo(want,true);if(st!==1)YTP.playVideo()}
-  else{if(st===1)YTP.pauseVideo();if(Math.abs(cur-want)>(CK.playing?4:0.7)||force)YTP.seekTo(Math.max(0,want),true)}
-}
-setInterval(vSync,500);
-function restoreVideo(){const v=X&&S.video?.[X.key];if(v?.id){$('vurl').value='https://youtu.be/'+v.id;setVideo(v.id,v.sync,v.ext)}else clearVideo()}
 
 /* ============ นับถอยหลังถึงเวลาที่เซสชันล่าสุดเปิดดูฟรีได้ (จบ + 30 นาที) ============ */
 let CD=null,cdState='';
