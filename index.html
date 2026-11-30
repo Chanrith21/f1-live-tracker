@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Live Tracker — Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Bai+Jamjuree:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f9fafc;--card:#fff;--ink:#1a2032;--mute:#5c6478;--blue:#2563eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--line:#e6e9f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Anuphan",sans-serif;line-height:1.55}
+h1,h2,h3,.num{font-family:"Bai Jamjuree",sans-serif}
+.num{font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 24px}
+header b{font-family:"Bai Jamjuree";font-size:20px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:10px;white-space:nowrap;font-size:14px}
+nav a:hover{background:#eaf1ff;color:var(--blue)}
+.badge{background:#eaf1ff;color:var(--blue);font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
+.hero{padding:24px 0 8px}
+.hero h1{font-size:36px;margin:0 0 8px}
+.hero p{color:var(--mute);margin:0;max-width:640px}
+section{margin-top:40px;scroll-margin-top:80px}
+section>h2{font-size:22px;margin:0 0 4px}
+section>p.sub{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 3px rgba(26,32,50,.08);padding:18px;overflow-x:auto}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.run{background:#dcfce7;color:var(--ok)}.pit{background:#fef3c7;color:var(--warn)}.dnf{background:#fee2e2;color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mute);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line)}
+td.r,th.r{text-align:right}
+.team{display:inline-block;width:4px;height:16px;border-radius:2px;vertical-align:middle;margin-right:8px}
+.tyre{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:3px solid;font-size:10px;font-weight:700;margin-right:6px}
+.S{border-color:#dc2626}.M{border-color:#eab308}.H{border-color:#9ca3af}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.hero h1{font-size:28px}header{padding:0 12px}.badge{display:none}}
+.stint{display:flex;height:20px;border-radius:6px;overflow:hidden;min-width:260px}
+.stint i{display:block}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}.row span:first-child{width:44px;font-weight:600}
+.ev{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.ev:last-child{border:0}
+.btn{display:inline-block;background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-size:14px;border:0}
+.btn:hover{background:var(--blue)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.set div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}.set small{display:block;color:var(--mute)}
+.note{background:#fef3c7;color:#92400e;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:16px}
+svg text{font-family:"Bai Jamjuree";font-weight:700;font-size:9px}
+</style>
+</head>
+<body>
+<header>
+  <b>🏎️ F1 Live Tracker</b><span class="badge">ตัวอย่างภาพรวม</span><a href="app.html" class="btn" style="text-decoration:none">เปิดแอป</a>
+  <nav>
+    <a href="#standings">🏁 อันดับสด</a><a href="#map">🗺️ แผนที่</a><a href="#tyres">🛞 ยางและพิท</a><a href="#events">🚨 เหตุการณ์/DNF</a><a href="#settings">⚙️ ตั้งค่า</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <h1>ดู F1 สด ๆ ในหน้าเดียว</h1>
+    <p>ใครอันดับเท่าไหร่ ใส่ยางอะไร รถแต่ละคันอยู่จุดไหนของสนาม ใครเข้าพิท ใครออกจากการแข่ง — อัปเดตเองอัตโนมัติ</p>
+    <div class="note">⚠️ ตัวเลขทั้งหมดในหน้านี้เป็น <b>ตัวอย่างประกอบภาพ</b> ไม่ใช่ผลการแข่งจริง · แอปจริงใช้ข้อมูลสดจาก OpenF1 เท่านั้น</div>
+  </div>
+
+  <section id="standings">
+    <h2>🏁 อันดับสด</h2><p class="sub">ตารางทุกคัน ยางปัจจุบัน ช่วงห่าง เวลารอบ และสถานะ</p>
+    <div class="card">
+      <table>
+        <tr><th>#</th><th>นักแข่ง</th><th>ยาง</th><th class="r">ห่างผู้นำ</th><th class="r">ห่างคันหน้า</th><th class="r">รอบล่าสุด</th><th>สถานะ</th></tr>
+        <tr><td class="num">1</td><td><span class="team" style="background:#2563eb"></span>AAA · ทีม A</td><td><span class="tyre H">H</span>12 รอบ</td><td class="r num">—</td><td class="r num">—</td><td class="r num">1:32.418</td><td><span class="chip run">วิ่งอยู่</span></td></tr>
+        <tr><td class="num">2</td><td><span class="team" style="background:#f97316"></span>BBB · ทีม B</td><td><span class="tyre M">M</span>8 รอบ</td><td class="r num">+3.214</td><td class="r num">+3.214</td><td class="r num">1:32.701</td><td><span class="chip run">วิ่งอยู่</span></td></tr>
+        <tr><td class="num">3</td><td><span class="team" style="background:#dc2626"></span>CCC · ทีม C</td><td><span class="tyre S">S</span>3 รอบ</td><td class="r num">+7.880</td><td class="r num">+4.666</td><td class="r num">1:33.002</td><td><span class="chip pit">🔧 พิท</span></td></tr>
+        <tr><td class="num">4</td><td><span class="team" style="background:#10b981"></span>DDD · ทีม D</td><td><span class="tyre H">H</span>14 รอบ</td><td class="r num">+11.502</td><td class="r num">+3.622</td><td class="r num">1:32.955</td><td><span class="chip run">วิ่งอยู่</span></td></tr>
+        <tr style="opacity:.6"><td class="num">—</td><td><span class="team" style="background:#9ca3af"></span>EEE · ทีม E</td><td>—</td><td class="r num">—</td><td class="r num">—</td><td class="r num">—</td><td><span class="chip dnf">DNF รอบ 21</span></td></tr>
+      </table>
+      <p style="margin:12px 0 0"><span class="btn">ออกรายงาน CSV</span></p>
+    </div>
+  </section>
+
+  <section id="map">
+    <h2>🗺️ แผนที่สนาม</h2><p class="sub">จุดรถทุกคันขยับตามตำแหน่งจริง สีตามทีม คลิกดูรายละเอียดได้</p>
+    <div class="card">
+      <svg id="trk" viewBox="0 0 600 300" style="width:100%;max-height:340px">
+        <path id="tp" d="M90 200 C60 120 120 60 220 70 C300 78 320 140 400 130 C480 120 540 70 560 130 C580 190 500 250 420 245 C340 240 300 270 220 260 C140 252 110 240 90 200 Z" fill="none" stroke="#d6dbe6" stroke-width="16" stroke-linecap="round"/>
+        <path d="M90 200 C60 120 120 60 220 70 C300 78 320 140 400 130 C480 120 540 70 560 130 C580 190 500 250 420 245 C340 240 300 270 220 260 C140 252 110 240 90 200 Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 6"/>
+        <g id="cars"></g>
+        <text x="20" y="290" fill="#5c6478">✕ = DNF (จุดเทา ณ ตำแหน่งสุดท้าย)</text>
+        <circle cx="330" cy="268" r="6" fill="#9ca3af"/><text x="326" y="271" fill="#fff" style="font-size:7px">✕</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="tyres">
+    <h2>🛞 ยางและพิท</h2><p class="sub">ไทม์ไลน์ยางต่อคัน และสรุปพิทสต็อป</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="row"><span>AAA</span><div class="stint" style="flex:1"><i style="flex:18;background:#eab308"></i><i style="flex:30;background:#d1d5db"></i><i style="flex:12;background:#9ca3af"></i></div></div>
+        <div class="row"><span>BBB</span><div class="stint" style="flex:1"><i style="flex:20;background:#dc2626"></i><i style="flex:22;background:#eab308"></i><i style="flex:18;background:#d1d5db"></i></div></div>
+        <div class="row"><span>CCC</span><div class="stint" style="flex:1"><i style="flex:15;background:#eab308"></i><i style="flex:35;background:#d1d5db"></i><i style="flex:10;background:#dc2626"></i></div></div>
+        <p style="color:var(--mute);font-size:13px;margin:12px 0 0">🔴 Soft · 🟡 Medium · ⚪ Hard · 🟢 Inter · 🔵 Wet</p>
+      </div>
+      <div class="card">
+        <table>
+          <tr><th>นักแข่ง</th><th class="r">ครั้ง</th><th class="r">รอบที่เข้า</th><th class="r">เสียเวลา</th></tr>
+          <tr><td>AAA</td><td class="r num">2</td><td class="r num">18, 48</td><td class="r num">22.4 วิ</td></tr>
+          <tr><td>BBB</td><td class="r num">2</td><td class="r num">20, 42</td><td class="r num">23.1 วิ</td></tr>
+          <tr><td>CCC</td><td class="r num">2</td><td class="r num">15, 50</td><td class="r num">24.0 วิ</td></tr>
+        </table>
+        <p style="margin:12px 0 0"><span class="btn">ออกรายงาน CSV</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="events">
+    <h2>🚨 เหตุการณ์ / DNF</h2><p class="sub">ใครออกจากการแข่ง ธง Safety Car ลงโทษ และสภาพอากาศ</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="ev"><span class="chip dnf">DNF</span><span><b>EEE</b> ออกจากการแข่ง รอบ 21</span></div>
+        <div class="ev"><span class="chip pit">ธงเหลือง</span><span>โค้ง 7 · รอบ 21</span></div>
+        <div class="ev"><span class="chip pit">Safety Car</span><span>เข้าสนาม รอบ 22–25</span></div>
+        <div class="ev"><span class="chip run">เขียว</span><span>กลับมาแข่งปกติ รอบ 26</span></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px">🌦️ สภาพอากาศ</h3>
+        <div class="set" style="grid-template-columns:1fr 1fr">
+          <div>อากาศ<small class="num">28 °C</small></div><div>ถนน<small class="num">41 °C</small></div>
+          <div>ฝน<small>ไม่มี</small></div><div>ลม<small class="num">12 กม./ชม.</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings">
+    <h2>⚙️ ตั้งค่า</h2><p class="sub">เลือกเซสชัน โหมดสด/เล่นย้อนหลัง และจำค่าไว้ให้</p>
+    <div class="card"><div class="set">
+      <div>เซสชัน<small>เลือกปี / สนาม / ประเภท</small></div>
+      <div>โหมด<small>🔴 สด · ⏪ เล่นย้อนหลัง x1/x4/x16</small></div>
+      <div>รอบรีเฟรช<small>5 วินาที</small></div>
+      <div>โทเคน API<small>กรอกเอง (ถ้ามี)</small></div>
+      <div>นักแข่งโปรด<small>ไฮไลต์ในตารางและแผนที่</small></div>
+    </div></div>
+  </section>
+</main>
+<script>
+// ตัวอย่างภาพเท่านั้น: จุดรถวิ่งตามเส้นสนาม
+const p=document.getElementById('tp'),g=document.getElementById('cars'),L=p.getTotalLength();
+const cars=[['AAA','#2563eb',0],['BBB','#f97316',-.04],['CCC','#dc2626',-.09],['DDD','#10b981',-.14]].map(([n,c,o])=>{
+  const e=document.createElementNS('http://www.w3.org/2000/svg','g');
+  e.innerHTML=`<circle r="9" fill="${c}"/><text text-anchor="middle" y="3" fill="#fff">${n[0]}</text>`;
+  g.appendChild(e);return{e,o}});
+(function f(t){cars.forEach(({e,o})=>{const d=((t/20000+o)%1+1)%1*L,q=p.getPointAtLength(d);e.setAttribute('transform',`translate(${q.x},${q.y})`)});requestAnimationFrame(f)})(0);
+</script>
+</body>
+</html>
