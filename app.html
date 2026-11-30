@@ -32,7 +32,11 @@ h1,h2,h3,.num,.logo{font-family:"Bai Jamjuree",sans-serif}.num{font-variant-nume
 input,select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 #rbar input[type=range]{padding:0;margin-top:8px}
 main{display:grid;gap:14px;padding:14px 20px 40px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-  grid-template-areas:"map stand" "drv stand" "tyre evt" "tyre radio";align-items:start}
+  grid-template-areas:"map stand" "drv stand" "tyre evt" "tyre radio" "cal cal";align-items:start}
+#cCal{grid-area:cal}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.cal div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}.cal b{display:block;font-size:14px}
+.cal .nx{background:#eaf1ff;border-color:#bfdbfe}
 .card{background:var(--card);border-radius:14px;box-shadow:0 1px 3px rgba(26,32,50,.08);padding:14px 16px;min-width:0}
 .card h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
 .card h3 .btn{margin-left:auto}
@@ -66,7 +70,7 @@ audio{height:32px;width:100%;margin-top:4px}
 #modal.on{display:flex}#modal .card{width:100%;max-width:480px}
 label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 @media(max-width:900px){
- main{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "stand" "drv" "evt" "tyre" "radio";padding:10px 10px 40px}
+ main{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "stand" "drv" "evt" "tyre" "radio" "cal";padding:10px 10px 40px}
  #top{padding:0 10px;gap:6px}#sess{display:none}#rbar{padding:8px 10px 0}.logo{font-size:15px}#st{font-size:11px;padding:3px 8px}#top .chip{font-size:11px;padding:2px 8px}
  .hm{display:none}td .mute{display:none}
 }
@@ -105,6 +109,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <p class="mute" style="margin:8px 0 0">🔴 Soft · 🟡 Medium · ⚪ Hard · 🟢 Inter · 🔵 Wet · ตัวเลขในแถบ = จำนวนรอบของช่วงยางนั้น · รอยต่อระหว่างแถบ = เข้าพิท</p>
   </section>
   <section class="card" id="cRadio"><h3>📻 วิทยุทีมล่าสุด</h3><div id="rad" class="mute">ยังไม่มีข้อความ</div></section>
+  <section class="card" id="cCal"><h3>📅 ปฏิทินเซสชันถัดไป <span class="mute" style="font-weight:400">(เวลาตามเครื่องคุณ)</span></h3><div id="calb" class="mute">กำลังโหลด…</div></section>
 </main>
 <div id="modal"><div class="card" id="mbox"></div></div>
 
@@ -470,7 +475,23 @@ function paintCd(){
     const b=$('cdb');if(b)b.onclick=()=>{S.session=CD.key;save();openSession()}}
   const t=$('cdt');if(t)t.textContent=st==='live'?'30 นาที':fmtCd(left);
 }
-checkLatest();setInterval(paintCd,1000);setInterval(checkLatest,300000);
+/* ============ ปฏิทินเซสชันถัดไป ============ */
+let CAL=[];
+async function loadCal(){
+  const r=await api(`sessions?date_start>${encodeURIComponent(new Date().toISOString().slice(0,19))}`);
+  if(r)CAL=r.map(s=>({key:s.session_key,name:`${s.circuit_short_name||s.location} · ${s.session_name}`,start:Date.parse(s.date_start),end:Date.parse(s.date_end)})).sort((a,b)=>a.start-b.start).slice(0,8);
+  paintCal();
+}
+const fmtDt=ms=>new Date(ms).toLocaleString('th-TH',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+function fmtLeft(ms){const t=Math.max(0,Math.floor(ms/1000)),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60;
+  return(d?d+' วัน ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function paintCal(){
+  const l=CAL.filter(s=>s.start>Date.now());
+  $('calb').className='';
+  $('calb').innerHTML=l.length?'<div class="cal">'+l.map((s,i)=>`<div class="${i?'':'nx'}"><b>${esc(s.name)}</b>เริ่ม ${fmtDt(s.start)}${i?'':` · อีก <span class="num" id="calc"></span>`}<br><span class="mute">ดูย้อนหลังฟรีได้ตั้งแต่ ${fmtDt(s.end+30*60000)}</span></div>`).join('')+'</div>':'<span class="mute">ไม่พบตารางเซสชันถัดไป (ปิดฤดูกาลหรือยังไม่ประกาศ)</span>';
+}
+setInterval(()=>{const c=$('calc'),n=CAL.find(s=>s.start>Date.now());if(c&&n)c.textContent=fmtLeft(n.start-Date.now());else if(c)paintCal()},1000);
+checkLatest();loadCal();setInterval(paintCd,1000);setInterval(()=>{checkLatest();loadCal()},300000);
 
 /* ============ เรซล่าสุดที่เล่นได้ฟรี ============ */
 // OpenF1 นับเซสชันเป็น "สด" จนถึง 30 นาทีหลังจบ จากนั้นเป็นข้อมูลย้อนหลังที่ดูฟรี
